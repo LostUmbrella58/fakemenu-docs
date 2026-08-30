@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="FakeMenu 配置手册 —— CreeperFamily 自用的 DeluxeMenus 分支。">
+<meta name="description" content="FakeMenu 配置手册 —— CreeperFamily x 籽岷舰长服专用菜单插件。">
 <title>FakeMenu 文档</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%232C6B47'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23E7E9E4'/%3E%3Crect x='3' y='9.5' width='6' height='2' fill='%23E7E9E4'/%3E%3C/svg%3E">
 <style>
@@ -515,12 +515,12 @@
       <a href="#commands">命令与权限</a>
       <a href="#editor">内置编辑器</a>
       <a href="#config">config.yml</a>
-      <a href="#upstream">与上游的差异</a>
+      <a href="#notes">抄配置时注意</a>
     </nav>
 
     <div class="rail-foot">
       <button class="theme-toggle" id="theme-toggle" type="button">切换主题</button>
-      <div>1.14.2-DEV<br>基于 DeluxeMenus<br>© CreeperFamily</div>
+      <div>1.1.0<br>© CreeperFamily</div>
     </div>
   </aside>
 
@@ -528,9 +528,9 @@
 
     <div class="lede">
       <h1>FakeMenu 配置手册</h1>
-      <p>CreeperFamily 自用的 DeluxeMenus 分支。这份文档只描述<strong>本分支实际会读取的配置</strong>——上游文档里有、这里没实现的选项都不写；这里独有的功能会标出来。</p>
+      <p>CreeperFamily x 籽岷舰长服专用菜单插件。这份文档只描述<strong>插件实际会读取的配置</strong>——写了不生效的选项一律不写，网上抄来的配置以这里为准。</p>
       <div class="badges">
-        <span class="badge"><b>版本</b> 1.14.2-DEV</span>
+        <span class="badge"><b>版本</b> 1.1.0</span>
         <span class="badge"><b>api-version</b> 26.2</span>
         <span class="badge"><b>Java</b> 25</span>
         <span class="badge"><b>作者</b> Creeper_可能c</span>
@@ -541,14 +541,12 @@
     <section id="overview">
       <p class="eyebrow">plugin.yml</p>
       <h2>概览</h2>
-      <p>FakeMenu 是 DeluxeMenus 的私有分支，插件名就叫 <code>FakeMenu</code>，主类仍在 <code>com.extendedclip.deluxemenus</code> 包下，命令前缀保持 <code>/dm</code>。所以上游写的菜单文件基本可以直接拿来用，但有几处例外，见<a href="#upstream">与上游的差异</a>。</p>
+      <p>菜单文件放在 <code>plugins/FakeMenu/gui_menus/</code>，一个菜单一个 <code>.yml</code>，文件名（去掉后缀）就是菜单名。首次启动会释放三个示例：<code>basics_menu.yml</code>、<code>advanced_menu.yml</code>、<code>requirements_menu.yml</code>。</p>
 
-      <div class="note warn">
-        <span class="tag">数据目录</span>
-        <p>因为 <code>plugin.yml</code> 里的名字是 <code>FakeMenu</code>，数据目录是 <code>plugins/FakeMenu/</code>，<strong>不是</strong> <code>plugins/DeluxeMenus/</code>。控制台里少数几条 debug 信息还印着旧路径，以实际目录为准。</p>
+      <div class="note">
+        <span class="tag">命令和权限为什么是 dm / deluxemenus</span>
+        <p>历史原因，主命令是 <code>/deluxemenus</code>（别名 <code>/dm</code>），权限节点前缀是 <code>deluxemenus.</code>。这跟插件叫什么无关，照着<a href="#commands">命令与权限</a>那节配就行。</p>
       </div>
-
-      <p>菜单文件放在 <code>plugins/FakeMenu/gui_menus/</code>，一个菜单一个 <code>.yml</code>。首次启动会释放三个示例：<code>basics_menu.yml</code>、<code>advanced_menu.yml</code>、<code>requirements_menu.yml</code>。</p>
     </section>
 
     <!-- ===================== 安装 ===================== -->
@@ -653,7 +651,7 @@
     <section id="menu-options">
       <p class="eyebrow">gui_menus/&lt;菜单&gt;.yml · 顶层</p>
       <h2>菜单选项</h2>
-      <p>下面是本分支<strong>确实会解析</strong>的全部菜单级 key。</p>
+      <p>下面是<strong>确实会解析</strong>的全部菜单级 key。</p>
 
       <div class="table-wrap">
         <table>
@@ -662,7 +660,7 @@
           </thead>
           <tbody>
             <tr><td class="opt">menu_title</td><td class="type">字符串 / 列表</td><td>必填，缺失则整个菜单跳过。写成列表时只取第一行。支持颜色码、MiniMessage 与占位符。</td></tr>
-            <tr><td class="opt">gui_background</td><td class="type">字符串 / 段 / 列表</td><td><strong>本分支新增。</strong>用 CraftEngine 的图片直接画箱子 UI 背景，见 <a href="#craftengine">CraftEngine 集成</a>。</td></tr>
+            <tr><td class="opt">gui_background</td><td class="type">字符串 / 段 / 列表</td><td>用 CraftEngine 的图片直接画箱子 UI 背景，见 <a href="#craftengine">CraftEngine 集成</a>。</td></tr>
             <tr><td class="opt">size</td><td class="type">整数</td><td>9 的倍数，9–54。缺失默认 54。仅在 <code>inventory_type</code> 为 CHEST 时生效。</td></tr>
             <tr><td class="opt">inventory_type</td><td class="type">字符串</td><td>非箱子界面，如 <code>HOPPER</code>、<code>DISPENSER</code>。填了之后 <code>size</code> 由类型本身决定。</td></tr>
             <tr><td class="opt">open_command</td><td class="type">字符串 / 列表</td><td>打开菜单的命令。写 <code>[]</code> 表示不注册任何命令。与其它菜单冲突的命令会被跳过。</td></tr>
@@ -815,7 +813,7 @@
 
       <div class="note warn">
         <span class="tag">NBT 只有这 8 个</span>
-        <p>本分支只解析 <code>nbt_string(s)</code> / <code>nbt_int(s)</code> / <code>nbt_short(s)</code> / <code>nbt_byte(s)</code>。<code>nbt_doubles</code>、<code>nbt_string_arrays</code> 之类<strong>不会被读取</strong>——写了也不生效。另外这些依赖 NMS hook，服务端版本不支持时启动日志会提示。</p>
+        <p>只解析 <code>nbt_string(s)</code> / <code>nbt_int(s)</code> / <code>nbt_short(s)</code> / <code>nbt_byte(s)</code>。<code>nbt_doubles</code>、<code>nbt_string_arrays</code> 之类<strong>不会被读取</strong>——写了也不生效。另外这些依赖 NMS hook，服务端版本不支持时启动日志会提示。</p>
       </div>
     </section>
 
@@ -825,7 +823,7 @@
       <h2>文本与颜色</h2>
 
       <div class="note new">
-        <span class="tag">本分支新增</span>
+        <span class="tag">可以混着写</span>
         <p>旧式颜色码和 MiniMessage <strong>可以混着写</strong>。只要文本里出现任意一个 <code>&lt;标签&gt;</code>，整段就走 MiniMessage 解析，同时 <code>&amp;a</code>、<code>&amp;#RRGGBB</code> 会先被自动翻译成对应标签。</p>
       </div>
 
@@ -853,7 +851,7 @@
       <p class="eyebrow">gui_background · &lt;image&gt; · &lt;shift&gt;</p>
       <h2>CraftEngine 集成</h2>
 
-      <p>装了 CraftEngine 之后有两块能力：<strong>自定义物品</strong>和<strong>资源包图片</strong>。前者是 <code>material: craftengine-&lt;id&gt;</code>；后者是本分支新加的，可以直接画箱子 UI 自己的背景。</p>
+      <p>装了 CraftEngine 之后有两块能力：<strong>自定义物品</strong>和<strong>资源包图片</strong>。前者是 <code>material: craftengine-&lt;id&gt;</code>；后者可以直接画箱子 UI 自己的背景。</p>
 
       <h3>原理</h3>
       <p>CraftEngine 会给它配置里的每张 image 生成一套资源包字体。把这个字形画进<strong>菜单标题</strong>里，再用负偏移把它推到窗口左上角，就能盖住整个箱子界面——而不只是盖住格子里的物品。</p>
@@ -989,7 +987,7 @@
             <tr><td class="opt">!=<br>not equal to</td><td class="type">input, output</td><td>数值不等。</td></tr>
             <tr><td class="opt">&lt;=<br>less than or equal to</td><td class="type">input, output</td><td>数值小于等于。</td></tr>
             <tr><td class="opt">&lt;<br>less than</td><td class="type">input, output</td><td>数值小于。</td></tr>
-            <tr><td class="opt">has ephemeral cooldown</td><td class="type">id</td><td><strong>本分支新增。</strong>玩家是否处于某个临时冷却中。</td></tr>
+            <tr><td class="opt">has ephemeral cooldown</td><td class="type">id</td><td>玩家是否处于某个临时冷却中。</td></tr>
           </tbody>
         </table>
       </div>
@@ -1052,7 +1050,7 @@
             <tr><td class="opt">[takepermission]</td><td class="type">&lt;权限&gt;</td><td>收权限（需 Vault）。</td></tr>
             <tr><td class="opt">[meta]</td><td class="type">&lt;操作&gt; &lt;键&gt; &lt;类型&gt; &lt;值&gt;</td><td>读写玩家持久化 meta。</td></tr>
             <tr><td class="opt">[placeholder]</td><td class="type">%占位符%</td><td>只解析占位符，不输出任何东西（用来触发其它插件的副作用）。</td></tr>
-            <tr><td class="opt">[ephemeralcooldown]</td><td class="type">&lt;id&gt; &lt;时长&gt;</td><td><strong>本分支新增。</strong>见<a href="#cooldown">临时冷却</a>。</td></tr>
+            <tr><td class="opt">[ephemeralcooldown]</td><td class="type">&lt;id&gt; &lt;时长&gt;</td><td>见<a href="#cooldown">临时冷却</a>。</td></tr>
           </tbody>
         </table>
       </div>
@@ -1064,7 +1062,7 @@
       <h2>临时冷却</h2>
 
       <div class="note new">
-        <span class="tag">本分支新增</span>
+        <span class="tag">重启即清空</span>
         <p>纯内存的冷却，<strong>重启即清空</strong>，不落盘。适合做点击防连击、每日签到之外的短期限流；需要跨重启保留的请继续用 meta。</p>
       </div>
 
@@ -1130,7 +1128,7 @@
             <tr><td class="opt">/dm execute &lt;玩家&gt; &lt;动作&gt;</td><td class="type">仅 OP</td><td>对指定玩家执行一个 Action。这条只认 OP 身份，给权限节点没用。</td></tr>
             <tr><td class="opt">/dm dump &lt;菜单/config&gt;</td><td class="type">deluxemenus.admin</td><td>导出配置用于排错。</td></tr>
             <tr><td class="opt">/dm meta &lt;玩家&gt; &lt;操作&gt; …</td><td class="type">deluxemenus.meta</td><td>操作 <code>set</code> / <code>remove</code> / <code>add</code> / <code>subtract</code> / <code>switch</code> / <code>list</code> / <code>show</code>。</td></tr>
-            <tr><td class="opt">/dmeditor [edit|create|reload]</td><td class="type">deluxemenus.admin</td><td><strong>本分支新增</strong>，见<a href="#editor">内置编辑器</a>。</td></tr>
+            <tr><td class="opt">/dmeditor [edit|create|reload]</td><td class="type">deluxemenus.editor</td><td>见<a href="#editor">内置编辑器</a>。</td></tr>
           </tbody>
         </table>
       </div>
@@ -1140,7 +1138,8 @@
         <table>
           <thead><tr><th>权限</th><th>默认</th><th>说明</th></tr></thead>
           <tbody>
-            <tr><td class="opt">deluxemenus.admin</td><td class="type">op</td><td>管理命令 + <code>/dmeditor</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.admin</td><td class="type">op</td><td><code>/dm dump</code>；并自动包含 <code>deluxemenus.editor</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.editor</td><td class="type">op</td><td><code>/dmeditor</code>。想让人只用编辑器、不给其它管理权限就单发这个。</td></tr>
             <tr><td class="opt">deluxemenus.open</td><td class="type">op</td><td><code>/dm open</code>。</td></tr>
             <tr><td class="opt">deluxemenus.open.others</td><td class="type">op</td><td>为别人打开菜单。</td></tr>
             <tr><td class="opt">deluxemenus.list</td><td class="type">op</td><td><code>/dm list</code>。</td></tr>
@@ -1155,9 +1154,8 @@
       </div>
 
       <div class="note warn">
-        <span class="tag">这几个节点是摆设</span>
-        <p><code>plugin.yml</code> 里声明了但代码里<strong>从来不检查</strong>：<code>deluxemenus.menu.*</code>（含 <code>deluxemenus.menu.&lt;菜单名&gt;</code>）和 <code>deluxemenus.open.bypass</code>。给玩家发这两个权限没有任何效果，菜单的访问控制请用 <code>open_requirement</code>。</p>
-        <p><code>/dmeditor</code> 的实际门槛是 <code>plugin.yml</code> 上挂的 <code>deluxemenus.admin</code>；代码里另外认的 <code>deluxemenus.editor</code> 会先被这一层拦掉，单独发它进不去。</p>
+        <span class="tag">没有按菜单发权限这回事</span>
+        <p>上表就是全部。<strong>不存在</strong> <code>deluxemenus.menu.&lt;菜单名&gt;</code> 这种“某个菜单的打开权限”——想限制谁能开哪个菜单，用菜单里的 <code>open_requirement</code> 挂一条 <code>has permission</code>，见 <a href="#quickstart">快速开始</a> 的例子。</p>
       </div>
     </section>
 
@@ -1166,10 +1164,7 @@
       <p class="eyebrow">/dmeditor</p>
       <h2>内置编辑器</h2>
 
-      <div class="note new">
-        <span class="tag">本分支新增</span>
-        <p>游戏内直接改菜单 YAML 的图形编辑器，改完能一键保存并 <code>/dm reload</code>。</p>
-      </div>
+      <p>游戏内直接改菜单 YAML 的图形编辑器，改完能一键保存并 <code>/dm reload</code>。需要 <code>deluxemenus.editor</code> 权限（有 <code>deluxemenus.admin</code> 的自动带上）。</p>
 
       <div class="table-wrap">
         <table>
@@ -1190,7 +1185,7 @@
         </div>
         <div class="card">
           <h4>物品编辑页</h4>
-          <p>材质、显示名、lore、槽位（可开可视化选格界面）、数量、优先级，以及附魔、ItemFlags、requirements、NBT 等子页面。</p>
+          <p>材质、显示名、lore、槽位（可开可视化选格界面）、数量、优先级、model_data，加上附魔、ItemFlags、两种 requirement、四类 NBT，以及全部六种点击动作的子页面。</p>
         </div>
         <div class="card">
           <h4>选格界面</h4>
@@ -1198,9 +1193,9 @@
         </div>
       </div>
 
-      <div class="note warn">
-        <span class="tag">已知不一致</span>
-        <p>编辑器的部分子页面写出的 YAML 路径当前<strong>没有对应的读取逻辑</strong>——<code>custom_model_data</code>（配置读的是 <code>model_data</code>）、<code>nbt_doubles</code> / <code>nbt_*_arrays</code>、物品级的 <code>head</code> 与 <code>requirements</code>。这些页面里改的东西不会生效，请用文本编辑器按<a href="#item-options">物品选项</a>表里的 key 来写。</p>
+      <div class="note">
+        <span class="tag">编辑器盖不到的选项</span>
+        <p>编辑器只覆盖常用的那些 key，<a href="#item-options">物品选项</a>表里其余的（药水、旗帜、盔甲纹饰、<code>slots</code> 多槽位等）得用文本编辑器写。编辑器写出来的每个 key 都是插件真会读的，放心用。</p>
       </div>
     </section>
 
@@ -1214,7 +1209,7 @@
           <thead><tr><th>选项</th><th>默认</th><th>说明</th></tr></thead>
           <tbody>
             <tr><td class="opt">debug</td><td class="type">HIGHEST</td><td>日志级别：<code>LOWEST</code> / <code>LOW</code> / <code>MEDIUM</code> / <code>HIGH</code> / <code>HIGHEST</code>。排错时调低。</td></tr>
-            <tr><td class="opt">check_updates</td><td class="type">false</td><td>保留字段。本分支已移除更新检查，改这个没有效果。</td></tr>
+            <tr><td class="opt">check_updates</td><td class="type">false</td><td>保留字段，插件没有更新检查，改这个没有效果。</td></tr>
             <tr><td class="opt">use_admin_commands_in_menus_list</td><td class="type">false</td><td><code>/dm list</code> 里点菜单时是否用管理员命令打开。</td></tr>
             <tr><td class="opt">menus_list_page_size</td><td class="type">10</td><td><code>/dm list</code> 每页条数。</td></tr>
             <tr><td class="opt">metas_list_page_size</td><td class="type">15</td><td><code>/dm meta list</code> 每页条数。</td></tr>
@@ -1224,34 +1219,26 @@
       </div>
     </section>
 
-    <!-- ===================== 差异 ===================== -->
-    <section id="upstream">
-      <p class="eyebrow">fork notes</p>
-      <h2>与上游 DeluxeMenus 的差异</h2>
+    <!-- ===================== 注意事项 ===================== -->
+    <section id="notes">
+      <p class="eyebrow">踩坑预警</p>
+      <h2>抄配置时注意</h2>
 
-      <h3>新增</h3>
-      <ul>
-        <li><strong>CraftEngine 背景与图片标签</strong> —— <code>gui_background</code>、<code>&lt;image&gt;</code>、<code>&lt;shift&gt;</code>。</li>
-        <li><strong>MiniMessage 混写</strong> —— 旧式颜色码和 MiniMessage 可以同时用，默认取消斜体。</li>
-        <li><strong>临时冷却</strong> —— <code>[ephemeralcooldown]</code> 动作、两个需求类型、四个占位符。</li>
-        <li><strong><code>/dmeditor</code></strong> —— 游戏内菜单编辑器。</li>
-      </ul>
-
-      <h3>已移除</h3>
       <div class="note gone">
-        <span class="tag">下面这些 material 前缀在本分支不存在</span>
-        <p><code>itemsadder-</code>、<code>oraxen-</code>、<code>nexo-</code>、<code>mmoitems-</code>、<code>executableitems-</code>、<code>executableblocks-</code>、<code>simpleitemgenerator-</code>。自定义物品统一走 CraftEngine。从上游或网上抄配置时注意替换。</p>
+        <span class="tag">这些 material 前缀不存在</span>
+        <p><code>itemsadder-</code>、<code>oraxen-</code>、<code>nexo-</code>、<code>mmoitems-</code>、<code>executableitems-</code>、<code>executableblocks-</code>、<code>simpleitemgenerator-</code>。自定义物品<strong>统一走 CraftEngine</strong>，也就是 <code>craftengine-&lt;namespace:id&gt;</code>。网上找的配置带这些前缀的，替换掉再用。</p>
       </div>
+
+      <p>其它容易踩的点，都在各自章节里写了，这里汇个总：</p>
       <ul>
-        <li><strong>更新检查</strong> —— 整个 UpdateChecker 已删除，不再连外网。</li>
-        <li><strong>构建系统</strong> —— 从 Gradle 换成 Maven，产物是 <code>FakeMenu-&lt;版本&gt;.jar</code>。</li>
+        <li>NBT 只支持 <a href="#item-options"><code>nbt_string(s)</code> / <code>nbt_int(s)</code> / <code>nbt_short(s)</code> / <code>nbt_byte(s)</code></a> 这四类八个 key，别的写了不生效。</li>
+        <li>CustomModelData 的 key 是 <code>model_data</code>，不是 <code>custom_model_data</code>。</li>
+        <li><a href="#commands"><code>deluxemenus.menu.&lt;菜单名&gt;</code> 这类权限不存在</a>，菜单访问控制用 <code>open_requirement</code>。</li>
+        <li><code>open_command</code> 想变成真命令要额外加 <a href="#menu-options"><code>register_command: true</code></a>。</li>
+        <li>没装 CraftEngine 时 <a href="#craftengine"><code>gui_background</code> 和图片标签静默失效</a>，菜单照常开，不会报错——所以背景不显示先确认 CraftEngine 在跑。</li>
       </ul>
 
-      <h3>其它</h3>
-      <ul>
-        <li>数据目录是 <code>plugins/FakeMenu/</code>。</li>
-        <li>Nashorn 已重定位打包进 jar，<code>javascript</code> 需求在 Java 25 上可用。</li>
-      </ul>
+      <p><code>javascript</code> 需求可用（Nashorn 已打包进 jar）。</p>
 
       <hr class="soft">
     </section>
