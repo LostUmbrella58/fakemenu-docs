@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="FakeMenu 配置手册 —— CreeperFamily 自用的 DeluxeMenus 分支。">
+<title>FakeMenu 文档</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%232C6B47'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23E7E9E4'/%3E%3Crect x='3' y='9.5' width='6' height='2' fill='%23E7E9E4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #E7E9E4;
+    --surface: #F8F9F6;
+    --surface-2: #EFF1EC;
+    --ink: #191D17;
+    --ink-soft: #5C6357;
+    --ink-faint: #878E82;
+    --accent: #2C6B47;
+    --accent-soft: #DCE7DF;
+    --warn: #8A5A18;
+    --warn-soft: #F2E9D9;
+    --danger: #8E3B33;
+    --danger-soft: #F2DFDC;
+    --rule: #CFD4CB;
+    --slot: #C6C6C6;
+    --slot-edge: #9A9A9A;
+    --slot-ink: #4A4A4A;
+
+    --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas,
+            "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+            "Noto Sans SC", "Source Han Sans SC", sans-serif;
+
+    --step--1: 0.815rem;
+    --step-0: 0.95rem;
+    --step-1: 1.1rem;
+    --step-2: 1.35rem;
+    --step-3: 1.7rem;
+    --step-4: 2.3rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #12150F;
+      --surface: #1B1F19;
+      --surface-2: #232821;
+      --ink: #E4E8DF;
+      --ink-soft: #9AA394;
+      --ink-faint: #727A6D;
+      --accent: #63BE8C;
+      --accent-soft: #1E2E24;
+      --warn: #D9A45B;
+      --warn-soft: #2C2417;
+      --danger: #D98077;
+      --danger-soft: #2C1C1A;
+      --rule: #333A30;
+      --slot: #3A3A3A;
+      --slot-edge: #262626;
+      --slot-ink: #A8AFA4;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #12150F;
+    --surface: #1B1F19;
+    --surface-2: #232821;
+    --ink: #E4E8DF;
+    --ink-soft: #9AA394;
+    --ink-faint: #727A6D;
+    --accent: #63BE8C;
+    --accent-soft: #1E2E24;
+    --warn: #D9A45B;
+    --warn-soft: #2C2417;
+    --danger: #D98077;
+    --danger-soft: #2C1C1A;
+    --rule: #333A30;
+    --slot: #3A3A3A;
+    --slot-edge: #262626;
+    --slot-ink: #A8AFA4;
+  }
+
+  :root[data-theme="light"] {
+    --ground: #E7E9E4;
+    --surface: #F8F9F6;
+    --surface-2: #EFF1EC;
+    --ink: #191D17;
+    --ink-soft: #5C6357;
+    --ink-faint: #878E82;
+    --accent: #2C6B47;
+    --accent-soft: #DCE7DF;
+    --warn: #8A5A18;
+    --warn-soft: #F2E9D9;
+    --danger: #8E3B33;
+    --danger-soft: #F2DFDC;
+    --rule: #CFD4CB;
+    --slot: #C6C6C6;
+    --slot-edge: #9A9A9A;
+    --slot-ink: #4A4A4A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code, kbd, pre, .mono { font-family: var(--mono); }
+
+  /* ---------- shell ---------- */
+
+  .shell {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 0;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- rail ---------- */
+
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 28px 48px 0;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .brand { display: flex; flex-direction: column; gap: 4px; }
+
+  .brand-name {
+    font-family: var(--mono);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    letter-spacing: 0.02em;
+  }
+
+  .rail nav { display: flex; flex-direction: column; gap: 1px; }
+
+  .rail nav a {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-left: 2px solid transparent;
+    border-radius: 0 3px 3px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rail nav a:hover { color: var(--ink); background: var(--surface-2); }
+
+  .rail nav a.on {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .rail-foot {
+    margin-top: auto;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    line-height: 1.5;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+
+  .theme-toggle {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    border-radius: 4px;
+    padding: 4px 9px;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--ink-faint); }
+
+  /* ---------- main ---------- */
+
+  main { padding: 40px 0 120px 44px; min-width: 0; }
+
+  .lede { padding-bottom: 34px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+
+  .lede h1 {
+    font-family: var(--mono);
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+
+  .lede p { margin: 0; max-width: 62ch; color: var(--ink-soft); font-size: var(--step-1); }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    padding: 2px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+  .badge b { color: var(--ink); font-weight: 600; }
+
+  section { padding-top: 52px; scroll-margin-top: 20px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+  }
+
+  h2 {
+    font-family: var(--mono);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-family: var(--mono);
+    font-size: var(--step-1);
+    font-weight: 700;
+    margin: 30px 0 10px;
+    text-wrap: balance;
+  }
+
+  h4 {
+    font-family: var(--mono);
+    font-size: var(--step-0);
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 22px 0 8px;
+  }
+
+  p, li { max-width: 68ch; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  section > p code, li code, td code, .note code {
+    font-size: 0.88em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.5px 5px;
+    white-space: nowrap;
+  }
+
+  /* ---------- code ---------- */
+
+  .code {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    overflow-x: auto;
+    margin: 0 0 16px;
+  }
+
+  .code pre {
+    margin: 0;
+    padding: 14px 18px;
+    font-size: var(--step--1);
+    line-height: 1.65;
+    white-space: pre;
+  }
+
+  .code-label {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    padding: 7px 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-2);
+  }
+
+  .k { color: var(--accent); }
+  .s { color: var(--warn); }
+  .c { color: var(--ink-faint); font-style: italic; }
+
+  /* ---------- tables ---------- */
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    margin: 0 0 16px;
+  }
+
+  table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink-soft);
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  td:first-child { white-space: nowrap; }
+  td.opt { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+  td.type { font-family: var(--mono); color: var(--ink-faint); white-space: nowrap; }
+  td p { margin: 0; max-width: none; }
+
+  .filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+
+  .filter input {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 11px;
+    width: 260px;
+    max-width: 100%;
+  }
+  .filter input::placeholder { color: var(--ink-faint); }
+  .filter .count { font-family: var(--mono); font-size: var(--step--1); color: var(--ink-faint); }
+
+  /* ---------- notes ---------- */
+
+  .note {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ink-faint);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 0 0 16px;
+    font-size: var(--step--1);
+  }
+  .note p:last-child { margin-bottom: 0; }
+  .note .tag {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.warn .tag { color: var(--warn); }
+  .note.gone { border-left-color: var(--danger); background: var(--danger-soft); }
+  .note.gone .tag { color: var(--danger); }
+  .note.new { border-left-color: var(--accent); background: var(--accent-soft); }
+  .note.new .tag { color: var(--accent); }
+
+  /* ---------- slot grid ---------- */
+
+  .slots {
+    display: inline-grid;
+    grid-template-columns: repeat(9, 34px);
+    gap: 2px;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    margin: 0 0 8px;
+  }
+
+  .slots span {
+    background: var(--slot);
+    box-shadow: inset 1px 1px 0 var(--slot-edge), inset -1px -1px 0 rgba(255,255,255,0.28);
+    color: var(--slot-ink);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 32px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slots-scroll { overflow-x: auto; }
+
+  .row-key {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+    margin: 0 0 22px;
+  }
+
+  /* ---------- misc ---------- */
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+
+  .card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .card h4 { margin: 0 0 6px; color: var(--ink); }
+  .card p { margin: 0; font-size: var(--step--1); color: var(--ink-soft); max-width: none; }
+
+  hr.soft { border: none; border-top: 1px solid var(--rule); margin: 42px 0 0; }
+
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; padding: 0 18px; }
+    .rail {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+      padding: 24px 0 18px;
+    }
+    .rail nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .rail nav a { border-left: none; border-bottom: 2px solid transparent; border-radius: 3px; }
+    .rail nav a.on { border-left: none; border-bottom-color: var(--accent); }
+    .rail-foot { margin-top: 4px; }
+    main { padding: 26px 0 90px; }
+    .lede h1 { font-size: var(--step-3); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+
+  html { scroll-behavior: smooth; }
+</style>
+<script>
+  // 在首次绘制前套用上次选择的主题，避免闪一下。
+  try {
+    var saved = localStorage.getItem('fakemenu-docs-theme');
+    if (saved === 'dark' || saved === 'light') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-name">FakeMenu</div>
+      <div class="brand-sub">怕酱菜单 · 内部文档</div>
+    </div>
+
+    <nav id="nav">
+      <a href="#overview">概览</a>
+      <a href="#install">安装与依赖</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="#menu-options">菜单选项</a>
+      <a href="#slots">槽位与尺寸</a>
+      <a href="#item-options">物品选项</a>
+      <a href="#text">文本与颜色</a>
+      <a href="#craftengine">CraftEngine 集成</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#actions">Actions</a>
+      <a href="#cooldown">临时冷却</a>
+      <a href="#placeholders">占位符</a>
+      <a href="#commands">命令与权限</a>
+      <a href="#editor">内置编辑器</a>
+      <a href="#config">config.yml</a>
+      <a href="#upstream">与上游的差异</a>
+    </nav>
+
+    <div class="rail-foot">
+      <button class="theme-toggle" id="theme-toggle" type="button">切换主题</button>
+      <div>1.14.2-DEV<br>基于 DeluxeMenus<br>© CreeperFamily</div>
+    </div>
+  </aside>
+
+  <main>
+
+    <div class="lede">
+      <h1>FakeMenu 配置手册</h1>
+      <p>CreeperFamily 自用的 DeluxeMenus 分支。这份文档只描述<strong>本分支实际会读取的配置</strong>——上游文档里有、这里没实现的选项都不写；这里独有的功能会标出来。</p>
+      <div class="badges">
+        <span class="badge"><b>版本</b> 1.14.2-DEV</span>
+        <span class="badge"><b>api-version</b> 26.2</span>
+        <span class="badge"><b>Java</b> 25</span>
+        <span class="badge"><b>作者</b> Creeper_可能c</span>
+      </div>
+    </div>
+
+    <!-- ===================== 概览 ===================== -->
+    <section id="overview">
+      <p class="eyebrow">plugin.yml</p>
+      <h2>概览</h2>
+      <p>FakeMenu 是 DeluxeMenus 的私有分支，插件名就叫 <code>FakeMenu</code>，主类仍在 <code>com.extendedclip.deluxemenus</code> 包下，命令前缀保持 <code>/dm</code>。所以上游写的菜单文件基本可以直接拿来用，但有几处例外，见<a href="#upstream">与上游的差异</a>。</p>
+
+      <div class="note warn">
+        <span class="tag">数据目录</span>
+        <p>因为 <code>plugin.yml</code> 里的名字是 <code>FakeMenu</code>，数据目录是 <code>plugins/FakeMenu/</code>，<strong>不是</strong> <code>plugins/DeluxeMenus/</code>。控制台里少数几条 debug 信息还印着旧路径，以实际目录为准。</p>
+      </div>
+
+      <p>菜单文件放在 <code>plugins/FakeMenu/gui_menus/</code>，一个菜单一个 <code>.yml</code>。首次启动会释放三个示例：<code>basics_menu.yml</code>、<code>advanced_menu.yml</code>、<code>requirements_menu.yml</code>。</p>
+    </section>
+
+    <!-- ===================== 安装 ===================== -->
+    <section id="install">
+      <p class="eyebrow">softdepend</p>
+      <h2>安装与依赖</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>依赖</th><th>必需性</th><th>不装会怎样</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="opt">PlaceholderAPI</td>
+              <td class="type">必需</td>
+              <td>插件直接自我禁用。所有文本解析都走 PAPI。</td>
+            </tr>
+            <tr>
+              <td class="opt">Vault</td>
+              <td class="type">可选</td>
+              <td><code>has money</code> 需求、<code>[takemoney]</code> / <code>[givemoney]</code> / <code>[givepermission]</code> / <code>[takepermission]</code> 失效。</td>
+            </tr>
+            <tr>
+              <td class="opt">HeadDatabase</td>
+              <td class="type">可选</td>
+              <td><code>material: hdb-&lt;id&gt;</code> 失效。</td>
+            </tr>
+            <tr>
+              <td class="opt">CraftEngine</td>
+              <td class="type">可选</td>
+              <td><code>material: craftengine-&lt;id&gt;</code>、<code>gui_background</code>、<code>&lt;image&gt;</code> / <code>&lt;shift&gt;</code> 标签全部静默失效，菜单照常打开。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>放进 <code>plugins/</code> 重启即可。改完菜单用 <code>/dm reload</code>，只重载单个菜单用 <code>/dm reload &lt;菜单名&gt;</code>。</p>
+    </section>
+
+    <!-- ===================== 快速开始 ===================== -->
+    <section id="quickstart">
+      <p class="eyebrow">gui_menus/shop.yml</p>
+      <h2>快速开始</h2>
+      <p>一个能跑的完整菜单。文件名 <code>shop.yml</code>，菜单名就是文件名（去掉后缀）。</p>
+
+      <div class="code">
+        <div class="code-label">plugins/FakeMenu/gui_menus/shop.yml</div>
+        <pre><span class="k">menu_title</span>: <span class="s">'&amp;8商店'</span>
+<span class="k">open_command</span>: <span class="s">shop</span>
+<span class="k">register_command</span>: <span class="s">true</span>
+<span class="k">size</span>: <span class="s">27</span>
+<span class="k">update_interval</span>: <span class="s">20</span>
+
+<span class="k">open_requirement</span>:
+  <span class="k">requirements</span>:
+    <span class="k">perm</span>:
+      <span class="k">type</span>: <span class="s">has permission</span>
+      <span class="k">permission</span>: <span class="s">shop.use</span>
+      <span class="k">deny_commands</span>:
+        - <span class="s">'[message] &amp;c你没有权限打开商店。'</span>
+
+<span class="k">items</span>:
+  <span class="k">balance</span>:
+    <span class="k">material</span>: <span class="s">GOLD_INGOT</span>
+    <span class="k">slot</span>: <span class="s">4</span>
+    <span class="k">update</span>: <span class="s">true</span>
+    <span class="k">display_name</span>: <span class="s">'&amp;e余额'</span>
+    <span class="k">lore</span>:
+      - <span class="s">'&amp;7当前: &amp;f%vault_eco_balance%'</span>
+
+  <span class="k">buy_apple</span>:
+    <span class="k">material</span>: <span class="s">GOLDEN_APPLE</span>
+    <span class="k">slot</span>: <span class="s">13</span>
+    <span class="k">display_name</span>: <span class="s">'&amp;a金苹果 &amp;7- &amp;f100'</span>
+    <span class="k">lore</span>:
+      - <span class="s">'&amp;7左键购买一个'</span>
+    <span class="k">left_click_requirement</span>:
+      <span class="k">requirements</span>:
+        <span class="k">money</span>:
+          <span class="k">type</span>: <span class="s">has money</span>
+          <span class="k">amount</span>: <span class="s">100</span>
+          <span class="k">deny_commands</span>:
+            - <span class="s">'[message] &amp;c钱不够。'</span>
+    <span class="k">left_click_commands</span>:
+      - <span class="s">'[takemoney] 100'</span>
+      - <span class="s">'[console] give %player_name% golden_apple 1'</span>
+      - <span class="s">'[message] &amp;a购买成功！'</span>
+      - <span class="s">'[sound] ENTITY_PLAYER_LEVELUP'</span>
+      - <span class="s">'[close]'</span></pre>
+      </div>
+
+      <p>要点：</p>
+      <ul>
+        <li><code>register_command: true</code> 才会把 <code>open_command</code> 注册成真正的服务端命令（有 Tab 补全）；不写就只能靠 <code>/dm open shop</code>。</li>
+        <li>物品的 key（<code>balance</code>、<code>buy_apple</code>）只是标识符，玩家看不到，但同一菜单内必须唯一。</li>
+        <li><code>update: true</code> 的物品会按 <code>update_interval</code> 秒重刷占位符。</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 菜单选项 ===================== -->
+    <section id="menu-options">
+      <p class="eyebrow">gui_menus/&lt;菜单&gt;.yml · 顶层</p>
+      <h2>菜单选项</h2>
+      <p>下面是本分支<strong>确实会解析</strong>的全部菜单级 key。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>选项</th><th>类型</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="opt">menu_title</td><td class="type">字符串 / 列表</td><td>必填，缺失则整个菜单跳过。写成列表时只取第一行。支持颜色码、MiniMessage 与占位符。</td></tr>
+            <tr><td class="opt">gui_background</td><td class="type">字符串 / 段 / 列表</td><td><strong>本分支新增。</strong>用 CraftEngine 的图片直接画箱子 UI 背景，见 <a href="#craftengine">CraftEngine 集成</a>。</td></tr>
+            <tr><td class="opt">size</td><td class="type">整数</td><td>9 的倍数，9–54。缺失默认 54。仅在 <code>inventory_type</code> 为 CHEST 时生效。</td></tr>
+            <tr><td class="opt">inventory_type</td><td class="type">字符串</td><td>非箱子界面，如 <code>HOPPER</code>、<code>DISPENSER</code>。填了之后 <code>size</code> 由类型本身决定。</td></tr>
+            <tr><td class="opt">open_command</td><td class="type">字符串 / 列表</td><td>打开菜单的命令。写 <code>[]</code> 表示不注册任何命令。与其它菜单冲突的命令会被跳过。</td></tr>
+            <tr><td class="opt">register_command</td><td class="type">布尔</td><td>默认 <code>false</code>。为 <code>true</code> 时把 <code>open_command</code> 注册成真命令。</td></tr>
+            <tr><td class="opt">update_interval</td><td class="type">整数（秒）</td><td>默认 10。<code>update: true</code> 的物品按此间隔刷新占位符。</td></tr>
+            <tr><td class="opt">refresh</td><td class="type">布尔</td><td>为 <code>true</code> 时整个菜单会周期性重建物品（重新跑 view_requirement）。</td></tr>
+            <tr><td class="opt">refresh_interval</td><td class="type">整数（秒）</td><td>默认 10，配合 <code>refresh</code> 使用。</td></tr>
+            <tr><td class="opt">open_requirement</td><td class="type">段</td><td>打开菜单前的检查，见 <a href="#requirements">Requirements</a>。</td></tr>
+            <tr><td class="opt">enable_open_requirements_bypass_permissions</td><td class="type">布尔</td><td>允许持有 <code>deluxemenus.openrequirement.bypass.&lt;菜单名&gt;</code> 的人跳过 open_requirement。</td></tr>
+            <tr><td class="opt">open_commands</td><td class="type">列表</td><td>菜单打开时执行的动作列表。</td></tr>
+            <tr><td class="opt">close_commands</td><td class="type">列表</td><td>菜单关闭时执行的动作列表。</td></tr>
+            <tr><td class="opt">args</td><td class="type">列表 / 段</td><td>命令参数名。段写法可以给每个参数单独挂 <code>requirements</code>。</td></tr>
+            <tr><td class="opt">args_usage_message</td><td class="type">字符串</td><td>参数不全时发给玩家的提示。</td></tr>
+            <tr><td class="opt">arguments_support_placeholders</td><td class="type">布尔</td><td>参数值内部也解析占位符。</td></tr>
+            <tr><td class="opt">parse_placeholders_after_arguments</td><td class="type">布尔</td><td>改变解析顺序：先替换参数，再解析占位符。默认相反。</td></tr>
+            <tr><td class="opt">items</td><td class="type">段</td><td>物品定义，见 <a href="#item-options">物品选项</a>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>菜单参数</h3>
+      <p>用 <code>args</code> 声明的参数在物品里用 <code>{参数名}</code> 引用：</p>
+      <div class="code">
+        <pre><span class="k">open_command</span>: <span class="s">profile</span>
+<span class="k">args</span>:
+  - <span class="s">target</span>
+<span class="k">args_usage_message</span>: <span class="s">'&amp;c用法: /profile &lt;玩家&gt;'</span>
+<span class="k">items</span>:
+  <span class="k">head</span>:
+    <span class="k">material</span>: <span class="s">head-{target}</span>
+    <span class="k">slot</span>: <span class="s">13</span>
+    <span class="k">display_name</span>: <span class="s">'&amp;e{target}'</span></pre>
+      </div>
+    </section>
+
+    <!-- ===================== 槽位 ===================== -->
+    <section id="slots">
+      <p class="eyebrow">items.&lt;物品&gt;.slot</p>
+      <h2>槽位与尺寸</h2>
+      <p>槽位从 <code>0</code> 开始，从左上角往右数。<code>size: 54</code> 时最大槽位是 <code>53</code>。超出 <code>size</code> 的物品会被跳过并在控制台警告。</p>
+
+      <div class="slots-scroll">
+        <div class="slots" id="slot-grid" aria-hidden="true"></div>
+      </div>
+      <p class="row-key">size: 9 只有第 1 行 · 18 前两行 · 27 前三行 · 36 / 45 / 54 依此类推</p>
+
+      <h3>一个物品占多个槽位</h3>
+      <p>用 <code>slots</code>（列表）代替 <code>slot</code>。支持单个数字和 <code>起-止</code> 区间：</p>
+      <div class="code">
+        <pre><span class="k">filler</span>:
+  <span class="k">material</span>: <span class="s">GRAY_STAINED_GLASS_PANE</span>
+  <span class="k">display_name</span>: <span class="s">' '</span>
+  <span class="k">priority</span>: <span class="s">10</span>
+  <span class="k">slots</span>:
+    - <span class="s">0-8</span>
+    - <span class="s">45-53</span>
+    - <span class="s">9</span></pre>
+      </div>
+
+      <h3>priority：同槽位多物品</h3>
+      <p>同一个槽位可以放多个物品，<code>priority</code> 数字越小越优先。插件从优先级最高的开始，取第一个通过 <code>view_requirement</code> 的显示出来。所以边框、填充这类兜底物品应该给一个大的 priority。</p>
+    </section>
+
+    <!-- ===================== 物品选项 ===================== -->
+    <section id="item-options">
+      <p class="eyebrow">gui_menus/&lt;菜单&gt;.yml · items.&lt;物品&gt;</p>
+      <h2>物品选项</h2>
+
+      <h3>material 的写法</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>写法</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">STONE</td><td>原版材质名。</td></tr>
+            <tr><td class="opt">head-&lt;玩家名&gt;</td><td>玩家头颅，支持 <code>{参数}</code> 和占位符。</td></tr>
+            <tr><td class="opt">basehead-&lt;base64&gt;</td><td>Base64 材质头颅。</td></tr>
+            <tr><td class="opt">texture-&lt;材质哈希&gt;</td><td>材质哈希头颅。</td></tr>
+            <tr><td class="opt">hdb-&lt;id&gt;</td><td>HeadDatabase 头颅（需装 HeadDatabase）。</td></tr>
+            <tr><td class="opt">craftengine-&lt;namespace:id&gt;</td><td>CraftEngine 自定义物品（需装 CraftEngine）。命名空间可省略。</td></tr>
+            <tr><td class="opt">placeholder-&lt;占位符&gt;</td><td>材质名由占位符动态给出。</td></tr>
+            <tr><td class="opt">stack-&lt;序列化物品&gt;</td><td>直接给一段序列化的物品数据。</td></tr>
+            <tr><td class="opt">water_bottle</td><td>水瓶。</td></tr>
+            <tr><td class="opt">main_hand / off_hand</td><td>玩家主手 / 副手里的物品。</td></tr>
+            <tr><td class="opt">armor_helmet …</td><td><code>armor_helmet</code>、<code>armor_chestplate</code>、<code>armor_leggings</code>、<code>armor_boots</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>全部物品选项</h3>
+      <div class="filter">
+        <input type="search" id="item-filter" placeholder="筛选选项…" aria-label="筛选物品选项">
+        <span class="count" id="item-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="item-table">
+          <thead><tr><th>选项</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">material</td><td class="type">字符串</td><td>必填，见上表。</td></tr>
+            <tr><td class="opt">slot</td><td class="type">整数</td><td>槽位，从 0 开始。</td></tr>
+            <tr><td class="opt">slots</td><td class="type">列表</td><td>多槽位，支持 <code>0-8</code> 区间写法。与 <code>slot</code> 二选一。</td></tr>
+            <tr><td class="opt">priority</td><td class="type">整数</td><td>同槽位竞争时越小越优先。</td></tr>
+            <tr><td class="opt">amount</td><td class="type">整数</td><td>堆叠数量。</td></tr>
+            <tr><td class="opt">dynamic_amount</td><td class="type">字符串</td><td>用占位符决定数量。</td></tr>
+            <tr><td class="opt">display_name</td><td class="type">字符串</td><td>物品名。支持颜色码 / MiniMessage / 占位符。</td></tr>
+            <tr><td class="opt">lore</td><td class="type">列表</td><td>物品描述，每行一个元素。</td></tr>
+            <tr><td class="opt">lore_append_mode</td><td class="type">字符串</td><td>与原物品 lore 的合并方式：<code>OVERRIDE</code>（默认）/ <code>TOP</code> / <code>BOTTOM</code> / <code>IGNORE</code>。</td></tr>
+            <tr><td class="opt">update</td><td class="type">布尔</td><td>按菜单的 <code>update_interval</code> 刷新占位符。</td></tr>
+            <tr><td class="opt">data</td><td class="type">整数</td><td><code>damage</code> 的旧别名。</td></tr>
+            <tr><td class="opt">damage</td><td class="type">整数</td><td>耐久损伤值。</td></tr>
+            <tr><td class="opt">unbreakable</td><td class="type">布尔</td><td>无法破坏。</td></tr>
+            <tr><td class="opt">enchantments</td><td class="type">列表</td><td>格式 <code>'&lt;附魔&gt;;&lt;等级&gt;'</code>，例 <code>'SILK_TOUCH;1'</code>。</td></tr>
+            <tr><td class="opt">enchantment_glint_override</td><td class="type">布尔</td><td>强制开 / 关附魔光效。</td></tr>
+            <tr><td class="opt">item_flags</td><td class="type">列表</td><td>原版 ItemFlag 名。</td></tr>
+            <tr><td class="opt">hide_attributes</td><td class="type">布尔</td><td>隐藏属性。</td></tr>
+            <tr><td class="opt">hide_enchantments</td><td class="type">布尔</td><td>隐藏附魔行（做“光效物品”常用）。</td></tr>
+            <tr><td class="opt">hide_unbreakable</td><td class="type">布尔</td><td>隐藏无法破坏标记。</td></tr>
+            <tr><td class="opt">hide_tooltip</td><td class="type">布尔</td><td>整个提示框都不显示。</td></tr>
+            <tr><td class="opt">tooltip_style</td><td class="type">字符串</td><td>自定义提示框样式（资源包）。</td></tr>
+            <tr><td class="opt">rarity</td><td class="type">字符串</td><td>物品稀有度。</td></tr>
+            <tr><td class="opt">item_model</td><td class="type">字符串</td><td><code>item_model</code> 组件，指向资源包模型。</td></tr>
+            <tr><td class="opt">model_data</td><td class="type">整数</td><td>CustomModelData。</td></tr>
+            <tr><td class="opt">model_data_component</td><td class="type">段</td><td>新版组件写法，子键 <code>colors</code> / <code>flags</code> / <code>floats</code> / <code>strings</code>。</td></tr>
+            <tr><td class="opt">rgb</td><td class="type">字符串</td><td>皮革 / 药水染色，格式 <code>R,G,B</code>。</td></tr>
+            <tr><td class="opt">base_color</td><td class="type">字符串</td><td>盾牌 / 旗帜底色（DyeColor）。</td></tr>
+            <tr><td class="opt">banner_meta</td><td class="type">列表</td><td>格式 <code>'&lt;DyeColor&gt;;&lt;PatternType&gt;'</code>。</td></tr>
+            <tr><td class="opt">potion_effects</td><td class="type">列表</td><td>药水效果。</td></tr>
+            <tr><td class="opt">trim_material</td><td class="type">字符串</td><td>盔甲纹饰材料。</td></tr>
+            <tr><td class="opt">trim_pattern</td><td class="type">字符串</td><td>盔甲纹饰图案。</td></tr>
+            <tr><td class="opt">light_level</td><td class="type">整数</td><td>光源方块的光照等级。</td></tr>
+            <tr><td class="opt">nbt_string</td><td class="type">字符串</td><td>单条字符串 NBT，格式 <code>键:值</code>。</td></tr>
+            <tr><td class="opt">nbt_strings</td><td class="type">列表</td><td>多条字符串 NBT。</td></tr>
+            <tr><td class="opt">nbt_int</td><td class="type">字符串</td><td>单条 int NBT。</td></tr>
+            <tr><td class="opt">nbt_ints</td><td class="type">列表</td><td>多条 int NBT。</td></tr>
+            <tr><td class="opt">nbt_short</td><td class="type">字符串</td><td>单条 short NBT。</td></tr>
+            <tr><td class="opt">nbt_shorts</td><td class="type">列表</td><td>多条 short NBT。</td></tr>
+            <tr><td class="opt">nbt_byte</td><td class="type">字符串</td><td>单条 byte NBT。</td></tr>
+            <tr><td class="opt">nbt_bytes</td><td class="type">列表</td><td>多条 byte NBT。</td></tr>
+            <tr><td class="opt">view_requirement</td><td class="type">段</td><td>不满足就不显示这个物品。</td></tr>
+            <tr><td class="opt">click_commands</td><td class="type">列表</td><td>任意点击都执行。</td></tr>
+            <tr><td class="opt">left_click_commands</td><td class="type">列表</td><td>左键。</td></tr>
+            <tr><td class="opt">right_click_commands</td><td class="type">列表</td><td>右键。</td></tr>
+            <tr><td class="opt">middle_click_commands</td><td class="type">列表</td><td>中键。</td></tr>
+            <tr><td class="opt">shift_left_click_commands</td><td class="type">列表</td><td>Shift + 左键。</td></tr>
+            <tr><td class="opt">shift_right_click_commands</td><td class="type">列表</td><td>Shift + 右键。</td></tr>
+            <tr><td class="opt">click_requirement</td><td class="type">段</td><td>对应 <code>click_commands</code> 的前置检查。</td></tr>
+            <tr><td class="opt">left_click_requirement</td><td class="type">段</td><td>左键的前置检查。其余 <code>*_click_requirement</code> 同理。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="tag">NBT 只有这 8 个</span>
+        <p>本分支只解析 <code>nbt_string(s)</code> / <code>nbt_int(s)</code> / <code>nbt_short(s)</code> / <code>nbt_byte(s)</code>。<code>nbt_doubles</code>、<code>nbt_string_arrays</code> 之类<strong>不会被读取</strong>——写了也不生效。另外这些依赖 NMS hook，服务端版本不支持时启动日志会提示。</p>
+      </div>
+    </section>
+
+    <!-- ===================== 文本 ===================== -->
+    <section id="text">
+      <p class="eyebrow">StringUtils</p>
+      <h2>文本与颜色</h2>
+
+      <div class="note new">
+        <span class="tag">本分支新增</span>
+        <p>旧式颜色码和 MiniMessage <strong>可以混着写</strong>。只要文本里出现任意一个 <code>&lt;标签&gt;</code>，整段就走 MiniMessage 解析，同时 <code>&amp;a</code>、<code>&amp;#RRGGBB</code> 会先被自动翻译成对应标签。</p>
+      </div>
+
+      <div class="code">
+        <pre><span class="c"># 纯旧式，照常工作</span>
+<span class="k">display_name</span>: <span class="s">'&amp;a&amp;l强化'</span>
+
+<span class="c"># 纯 MiniMessage</span>
+<span class="k">display_name</span>: <span class="s">'&lt;gradient:#5FBF8C:#2C6B47&gt;&lt;bold&gt;强化&lt;/bold&gt;&lt;/gradient&gt;'</span>
+
+<span class="c"># 混写：&amp;7 会被转成 &lt;gray&gt;</span>
+<span class="k">lore</span>:
+  - <span class="s">'&amp;7成功率 &lt;color:#E0B341&gt;%stat_rate%%&lt;/color&gt;'</span></pre>
+      </div>
+
+      <p>另外两点：</p>
+      <ul>
+        <li><strong>默认取消斜体。</strong>菜单标题、物品名、lore 的根节点都会被设成非斜体，不用再手动加 <code>&amp;r</code> 或 <code>&lt;!italic&gt;</code>。</li>
+        <li><strong>解析失败会兜底。</strong>MiniMessage 报错时自动退回旧式解析，不会让菜单加载失败。</li>
+      </ul>
+    </section>
+
+    <!-- ===================== CraftEngine ===================== -->
+    <section id="craftengine">
+      <p class="eyebrow">gui_background · &lt;image&gt; · &lt;shift&gt;</p>
+      <h2>CraftEngine 集成</h2>
+
+      <p>装了 CraftEngine 之后有两块能力：<strong>自定义物品</strong>和<strong>资源包图片</strong>。前者是 <code>material: craftengine-&lt;id&gt;</code>；后者是本分支新加的，可以直接画箱子 UI 自己的背景。</p>
+
+      <h3>原理</h3>
+      <p>CraftEngine 会给它配置里的每张 image 生成一套资源包字体。把这个字形画进<strong>菜单标题</strong>里，再用负偏移把它推到窗口左上角，就能盖住整个箱子界面——而不只是盖住格子里的物品。</p>
+
+      <h4>1. 先在 CraftEngine 里定义图片</h4>
+      <div class="code">
+        <div class="code-label">CraftEngine 配置</div>
+        <pre><span class="k">images</span>:
+  <span class="k">mypack:menu_bg</span>:
+    <span class="k">height</span>: <span class="s">256</span>
+    <span class="k">ascent</span>: <span class="s">13</span>
+    <span class="k">file</span>: <span class="s">mypack:font/menu_bg.png</span>
+    <span class="k">chars</span>: [ <span class="s">"0"</span> ]</pre>
+      </div>
+      <p><code>ascent</code> 决定图片<strong>垂直</strong>位置（往下盖住格子），在 CraftEngine 这边调，FakeMenu 只管水平方向。</p>
+
+      <h4>2. 在菜单里引用</h4>
+      <div class="code">
+        <div class="code-label">gui_menus/shop.yml</div>
+        <pre><span class="k">menu_title</span>: <span class="s">'&amp;f商店'</span>
+<span class="k">gui_background</span>:
+  <span class="k">image</span>: <span class="s">mypack:menu_bg</span>
+  <span class="k">row</span>: <span class="s">0</span>
+  <span class="k">column</span>: <span class="s">0</span>
+  <span class="k">offset</span>: <span class="s">-8</span>
+  <span class="k">width</span>: <span class="s">176</span></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>子键</th><th>默认值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">image</td><td class="type">必填</td><td>CraftEngine 的图片 id，<code>namespace:name</code>；省略命名空间时按名字查找。</td></tr>
+            <tr><td class="opt">row</td><td class="type">0</td><td>图集里的行。</td></tr>
+            <tr><td class="opt">column</td><td class="type">0</td><td>图集里的列。</td></tr>
+            <tr><td class="opt">offset</td><td class="type">-8</td><td>绘制前移动的像素数。标题原点在窗口左边缘右侧 8px，所以 <code>-8</code> 正好对齐窗口左边缘。</td></tr>
+            <tr><td class="opt">width</td><td class="type">—</td><td>图片的屏幕宽度。填了之后标题文字会被拉回原位，而不是被推到图片右边。原版箱子窗口宽 176px。</td></tr>
+            <tr><td class="opt">text_offset</td><td class="type">—</td><td>画完图片后精确移动多少像素，会覆盖 <code>width</code>。公式是 <code>-(offset + width + 1)</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>简写与多层</h4>
+      <div class="code">
+        <pre><span class="c"># 简写，等价于 offset: -8 且不回拉标题</span>
+<span class="k">gui_background</span>: <span class="s">mypack:menu_bg</span>
+
+<span class="c"># 多层，按顺序绘制，后面的盖在上面</span>
+<span class="k">gui_background</span>:
+  - <span class="k">image</span>: <span class="s">mypack:menu_bg</span>
+    <span class="k">width</span>: <span class="s">176</span>
+  - <span class="k">image</span>: <span class="s">mypack:menu_header</span>
+    <span class="k">offset</span>: <span class="s">30</span>
+    <span class="k">width</span>: <span class="s">60</span></pre>
+      </div>
+
+      <h3>两个文本标签</h3>
+      <p>同样的图片在<strong>任何接受文本的地方</strong>都能用——菜单标题、<code>display_name</code>、<code>lore</code>：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>标签</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">&lt;image:mypack:menu_bg&gt;</td><td>画出这张图片。</td></tr>
+            <tr><td class="opt">&lt;image:mypack:icons:1:2&gt;</td><td>画出图集第 1 行第 2 列。</td></tr>
+            <tr><td class="opt">&lt;shift:-8&gt;</td><td>把文字光标横向移动指定像素，负数往左。</td></tr>
+            <tr><td class="opt">&lt;offset:-8&gt;</td><td><code>&lt;shift&gt;</code> 的别名。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>所以 <code>gui_background</code> 本质上只是下面这行的语法糖，需要更精细的控制时可以直接手写：</p>
+      <div class="code">
+        <pre><span class="k">menu_title</span>: <span class="s">'&lt;shift:-8&gt;&lt;image:mypack:menu_bg&gt;&lt;shift:-169&gt;&amp;f商店'</span></pre>
+      </div>
+
+      <div class="note new">
+        <span class="tag">时机与降级</span>
+        <p>标签是<strong>开菜单时</strong>才解析的，不是加载配置时。所以 CraftEngine 比 FakeMenu 后启动、或者跑了 <code>/ce reload</code>，都不需要重载菜单。</p>
+        <p>没装 CraftEngine（或图片 id 写错）时，两个标签解析为空字符串，菜单照常打开，不会把 <code>&lt;image:…&gt;</code> 原样显示给玩家。</p>
+      </div>
+    </section>
+
+    <!-- ===================== Requirements ===================== -->
+    <section id="requirements">
+      <p class="eyebrow">open_requirement · view_requirement · *_click_requirement</p>
+      <h2>Requirements</h2>
+
+      <p>三个位置可以挂需求：菜单的 <code>open_requirement</code>、物品的 <code>view_requirement</code>、以及各种 <code>*_click_requirement</code>。结构都一样：</p>
+
+      <div class="code">
+        <pre><span class="k">left_click_requirement</span>:
+  <span class="k">requirements</span>:
+    <span class="k">has_perm</span>:
+      <span class="k">type</span>: <span class="s">has permission</span>
+      <span class="k">permission</span>: <span class="s">vip.buy</span>
+    <span class="k">enough_money</span>:
+      <span class="k">type</span>: <span class="s">has money</span>
+      <span class="k">amount</span>: <span class="s">500</span>
+  <span class="k">deny_commands</span>:
+    - <span class="s">'[message] &amp;c条件不满足。'</span>
+    - <span class="s">'[sound] ENTITY_VILLAGER_NO'</span></pre>
+      </div>
+
+      <p><code>requirements</code> 下的每个 key 是自取的名字；全部通过才算通过，否则执行 <code>deny_commands</code>。所有 <code>type</code> 前面加 <code>!</code> 就是取反版本。</p>
+
+      <div class="filter">
+        <input type="search" id="req-filter" placeholder="筛选需求类型…" aria-label="筛选需求类型">
+        <span class="count" id="req-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="req-table">
+          <thead><tr><th>type</th><th>参数</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">has permission<br>perm</td><td class="type">permission</td><td>是否拥有某权限。</td></tr>
+            <tr><td class="opt">has permissions<br>perms</td><td class="type">permissions, minimum</td><td>是否拥有一组权限中的至少 N 个。</td></tr>
+            <tr><td class="opt">has money<br>money</td><td class="type">amount, placeholder</td><td>余额是否足够（需 Vault）。</td></tr>
+            <tr><td class="opt">has exp<br>exp</td><td class="type">amount</td><td>经验是否足够。数字后加 <code>L</code> 表示等级。</td></tr>
+            <tr><td class="opt">has item<br>item</td><td class="type">material, amount, data, name, lore</td><td>背包里是否有指定物品。</td></tr>
+            <tr><td class="opt">has meta<br>meta</td><td class="type">key, value</td><td>玩家持久化 meta 是否为某值。</td></tr>
+            <tr><td class="opt">is near<br>near</td><td class="type">location, distance</td><td>是否在某坐标附近。</td></tr>
+            <tr><td class="opt">javascript<br>js</td><td class="type">expression</td><td>执行一段 JS 表达式，返回真假。</td></tr>
+            <tr><td class="opt">string contains<br>contains</td><td class="type">input, output</td><td>字符串包含。</td></tr>
+            <tr><td class="opt">string contains ignorecase</td><td class="type">input, output</td><td>忽略大小写的包含。</td></tr>
+            <tr><td class="opt">string equals<br>equals</td><td class="type">input, output</td><td>字符串相等。</td></tr>
+            <tr><td class="opt">string equals ignorecase</td><td class="type">input, output</td><td>忽略大小写的相等。</td></tr>
+            <tr><td class="opt">string length</td><td class="type">input, min, max</td><td>字符串长度在区间内，<code>max</code> 可省略。</td></tr>
+            <tr><td class="opt">regex matches<br>regex</td><td class="type">input, regex</td><td>正则匹配。</td></tr>
+            <tr><td class="opt">is object</td><td class="type">input, object</td><td>字符串能否解析成指定 Java 类型。</td></tr>
+            <tr><td class="opt">&gt;<br>greater than</td><td class="type">input, output</td><td>数值大于。</td></tr>
+            <tr><td class="opt">&gt;=<br>greater than or equal to</td><td class="type">input, output</td><td>数值大于等于。</td></tr>
+            <tr><td class="opt">==<br>equal to</td><td class="type">input, output</td><td>数值相等。</td></tr>
+            <tr><td class="opt">!=<br>not equal to</td><td class="type">input, output</td><td>数值不等。</td></tr>
+            <tr><td class="opt">&lt;=<br>less than or equal to</td><td class="type">input, output</td><td>数值小于等于。</td></tr>
+            <tr><td class="opt">&lt;<br>less than</td><td class="type">input, output</td><td>数值小于。</td></tr>
+            <tr><td class="opt">has ephemeral cooldown</td><td class="type">id</td><td><strong>本分支新增。</strong>玩家是否处于某个临时冷却中。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== Actions ===================== -->
+    <section id="actions">
+      <p class="eyebrow">*_click_commands · open_commands · close_commands · deny_commands</p>
+      <h2>Actions</h2>
+
+      <p>所有动作都写成 <code>'[标识] 参数'</code> 的列表项。两个通用修饰符：</p>
+      <ul>
+        <li><code>&lt;delay=刻数&gt;</code> —— 延迟执行，20 刻 = 1 秒。</li>
+        <li><code>&lt;chance=百分比&gt;</code> —— 按概率执行。</li>
+      </ul>
+
+      <div class="code">
+        <pre><span class="k">click_commands</span>:
+  - <span class="s">'[close]'</span>
+  - <span class="s">'[message] &amp;a三秒后传送…'</span>
+  - <span class="s">'[console] tp %player_name% spawn&lt;delay=60&gt;'</span>
+  - <span class="s">'[message] &amp;6你很幸运！&lt;chance=10&gt;'</span></pre>
+      </div>
+
+      <div class="filter">
+        <input type="search" id="act-filter" placeholder="筛选动作…" aria-label="筛选动作">
+        <span class="count" id="act-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="act-table">
+          <thead><tr><th>动作</th><th>用法</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">[message]</td><td class="type">&lt;消息&gt;</td><td>给点击者发消息。</td></tr>
+            <tr><td class="opt">[minimessage]</td><td class="type">&lt;消息&gt;</td><td>用 MiniMessage 格式发消息。</td></tr>
+            <tr><td class="opt">[json]</td><td class="type">{"text":"…"}</td><td>发送 JSON 消息。</td></tr>
+            <tr><td class="opt">[actionbar]</td><td class="type">&lt;消息&gt;</td><td>发送动作栏消息。</td></tr>
+            <tr><td class="opt">[broadcast]</td><td class="type">&lt;消息&gt;</td><td>全服广播。</td></tr>
+            <tr><td class="opt">[minibroadcast]</td><td class="type">&lt;消息&gt;</td><td>MiniMessage 格式的全服广播。</td></tr>
+            <tr><td class="opt">[jsonbroadcast]<br>[broadcastjson]</td><td class="type">{"text":"…"}</td><td>JSON 全服广播。</td></tr>
+            <tr><td class="opt">[chat]</td><td class="type">&lt;内容&gt;</td><td>以玩家身份发言。</td></tr>
+            <tr><td class="opt">[log]</td><td class="type">&lt;级别&gt; &lt;消息&gt;</td><td>写控制台日志。</td></tr>
+            <tr><td class="opt">[console]</td><td class="type">&lt;命令&gt;</td><td>以控制台执行命令。</td></tr>
+            <tr><td class="opt">[player]</td><td class="type">&lt;命令&gt;</td><td>以玩家身份执行命令。</td></tr>
+            <tr><td class="opt">[commandevent]</td><td class="type">&lt;命令&gt;</td><td>以玩家身份触发命令事件（能被其它插件监听到）。</td></tr>
+            <tr><td class="opt">[openguimenu]<br>[openmenu]</td><td class="type">&lt;菜单名&gt;</td><td>打开另一个菜单。</td></tr>
+            <tr><td class="opt">[close]</td><td class="type">—</td><td>关闭当前菜单。</td></tr>
+            <tr><td class="opt">[refresh]</td><td class="type">—</td><td>刷新当前菜单里的物品。</td></tr>
+            <tr><td class="opt">[connect]</td><td class="type">&lt;子服名&gt;</td><td>切换 BungeeCord 子服。</td></tr>
+            <tr><td class="opt">[sound]</td><td class="type">&lt;音效&gt; [音量] [音调]</td><td>给点击者播放音效。</td></tr>
+            <tr><td class="opt">[rawsound]</td><td class="type">&lt;命名空间音效&gt;</td><td>播放 RAW 音效（资源包自定义音效用这个）。</td></tr>
+            <tr><td class="opt">[broadcastsound]</td><td class="type">&lt;音效&gt;</td><td>全服播放音效。</td></tr>
+            <tr><td class="opt">[broadcastrawsound]</td><td class="type">&lt;音效&gt;</td><td>全服播放 RAW 音效。</td></tr>
+            <tr><td class="opt">[broadcastsoundworld]</td><td class="type">&lt;音效&gt;</td><td>在玩家所在世界播放音效。</td></tr>
+            <tr><td class="opt">[broadcastrawsoundworld]</td><td class="type">&lt;音效&gt;</td><td>在玩家所在世界播放 RAW 音效。</td></tr>
+            <tr><td class="opt">[givemoney]</td><td class="type">&lt;数额&gt;</td><td>给钱（需 Vault）。</td></tr>
+            <tr><td class="opt">[takemoney]</td><td class="type">&lt;数额&gt;</td><td>扣钱（需 Vault）。</td></tr>
+            <tr><td class="opt">[giveexp]</td><td class="type">&lt;数值&gt;[L]</td><td>给经验，加 <code>L</code> 表示等级。</td></tr>
+            <tr><td class="opt">[takeexp]</td><td class="type">&lt;数值&gt;[L]</td><td>扣经验。</td></tr>
+            <tr><td class="opt">[givepermission]</td><td class="type">&lt;权限&gt;</td><td>给权限（需 Vault）。</td></tr>
+            <tr><td class="opt">[takepermission]</td><td class="type">&lt;权限&gt;</td><td>收权限（需 Vault）。</td></tr>
+            <tr><td class="opt">[meta]</td><td class="type">&lt;操作&gt; &lt;键&gt; &lt;类型&gt; &lt;值&gt;</td><td>读写玩家持久化 meta。</td></tr>
+            <tr><td class="opt">[placeholder]</td><td class="type">%占位符%</td><td>只解析占位符，不输出任何东西（用来触发其它插件的副作用）。</td></tr>
+            <tr><td class="opt">[ephemeralcooldown]</td><td class="type">&lt;id&gt; &lt;时长&gt;</td><td><strong>本分支新增。</strong>见<a href="#cooldown">临时冷却</a>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 冷却 ===================== -->
+    <section id="cooldown">
+      <p class="eyebrow">[ephemeralcooldown]</p>
+      <h2>临时冷却</h2>
+
+      <div class="note new">
+        <span class="tag">本分支新增</span>
+        <p>纯内存的冷却，<strong>重启即清空</strong>，不落盘。适合做点击防连击、每日签到之外的短期限流；需要跨重启保留的请继续用 meta。</p>
+      </div>
+
+      <div class="code">
+        <pre><span class="k">left_click_requirement</span>:
+  <span class="k">requirements</span>:
+    <span class="k">not_on_cd</span>:
+      <span class="k">type</span>: <span class="s">'!has ephemeral cooldown'</span>
+      <span class="k">id</span>: <span class="s">daily_crate</span>
+  <span class="k">deny_commands</span>:
+    - <span class="s">'[message] &amp;c还需等待 %deluxemenus_ephemeral_cooldown_formatted_daily_crate%'</span>
+
+<span class="k">left_click_commands</span>:
+  - <span class="s">'[console] crate give %player_name% daily 1'</span>
+  - <span class="s">'[ephemeralcooldown] daily_crate 30m'</span></pre>
+      </div>
+
+      <p>时长写法：纯数字是秒，也可以加后缀 <code>s</code> / <code>m</code> / <code>h</code>。<strong>写 <code>0</code> 表示立即清除该冷却。</strong>上限由 <code>config.yml</code> 的 <code>max_ephemeral_cooldown_seconds</code> 控制，超过会被截断并在控制台警告。</p>
+    </section>
+
+    <!-- ===================== 占位符 ===================== -->
+    <section id="placeholders">
+      <p class="eyebrow">PlaceholderAPI · %deluxemenus_…%</p>
+      <h2>占位符</h2>
+      <p>插件自身注册的 PAPI 扩展，标识符是 <code>deluxemenus</code>。菜单里可以用任何已安装的 PAPI 占位符，下面只列本插件提供的。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>占位符</th><th>返回</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">%deluxemenus_is_in_menu%</td><td>玩家当前是否在菜单里。</td></tr>
+            <tr><td class="opt">%deluxemenus_opened_menu%</td><td>当前打开的菜单名。</td></tr>
+            <tr><td class="opt">%deluxemenus_last_menu%</td><td>上一个打开过的菜单名。</td></tr>
+            <tr><td class="opt">%deluxemenus_meta_has_value_&lt;键&gt;_[类型]%</td><td>是否存在该 meta。</td></tr>
+            <tr><td class="opt">%deluxemenus_meta_&lt;键&gt;_&lt;类型&gt;_[默认值]%</td><td>读取 meta 值。</td></tr>
+            <tr><td class="opt">%deluxemenus_has_ephemeral_cooldown_&lt;id&gt;%</td><td><strong>新增。</strong>是否处于冷却中。</td></tr>
+            <tr><td class="opt">%deluxemenus_ephemeral_cooldown_&lt;id&gt;%</td><td><strong>新增。</strong>剩余秒数（向上取整）。</td></tr>
+            <tr><td class="opt">%deluxemenus_ephemeral_cooldown_millis_&lt;id&gt;%</td><td><strong>新增。</strong>剩余毫秒数。</td></tr>
+            <tr><td class="opt">%deluxemenus_ephemeral_cooldown_formatted_&lt;id&gt;%</td><td><strong>新增。</strong>格式化剩余时间，如 <code>1h 5m 20s</code>；不在冷却中返回空串。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 命令 ===================== -->
+    <section id="commands">
+      <p class="eyebrow">/dm · /dmeditor</p>
+      <h2>命令与权限</h2>
+
+      <h3>命令</h3>
+      <p>主命令 <code>/deluxemenus</code>，别名 <code>/dm</code>、<code>/deluxemenu</code>、<code>/dmenu</code>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>命令</th><th>权限</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">/dm help</td><td class="type">—</td><td>命令列表。管理员看到的更全。</td></tr>
+            <tr><td class="opt">/dm open &lt;菜单&gt; [玩家]</td><td class="type">deluxemenus.open<br>deluxemenus.open.others</td><td>打开菜单。带玩家名需要 others 权限。</td></tr>
+            <tr><td class="opt">/dm open &lt;菜单&gt; p:&lt;玩家&gt;</td><td class="type">deluxemenus.placeholdersfor</td><td>用另一个玩家的身份解析占位符。</td></tr>
+            <tr><td class="opt">/dm list [页码/all]</td><td class="type">deluxemenus.list</td><td>列出已加载的菜单。</td></tr>
+            <tr><td class="opt">/dm reload [菜单]</td><td class="type">deluxemenus.reload</td><td>重载全部或单个菜单。</td></tr>
+            <tr><td class="opt">/dm refresh &lt;菜单&gt;</td><td class="type">deluxemenus.refresh</td><td>刷新所有正在看该菜单的玩家。</td></tr>
+            <tr><td class="opt">/dm execute &lt;玩家&gt; &lt;动作&gt;</td><td class="type">仅 OP</td><td>对指定玩家执行一个 Action。这条只认 OP 身份，给权限节点没用。</td></tr>
+            <tr><td class="opt">/dm dump &lt;菜单/config&gt;</td><td class="type">deluxemenus.admin</td><td>导出配置用于排错。</td></tr>
+            <tr><td class="opt">/dm meta &lt;玩家&gt; &lt;操作&gt; …</td><td class="type">deluxemenus.meta</td><td>操作 <code>set</code> / <code>remove</code> / <code>add</code> / <code>subtract</code> / <code>switch</code> / <code>list</code> / <code>show</code>。</td></tr>
+            <tr><td class="opt">/dmeditor [edit|create|reload]</td><td class="type">deluxemenus.admin</td><td><strong>本分支新增</strong>，见<a href="#editor">内置编辑器</a>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>权限</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>权限</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">deluxemenus.admin</td><td class="type">op</td><td>管理命令 + <code>/dmeditor</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.open</td><td class="type">op</td><td><code>/dm open</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.open.others</td><td class="type">op</td><td>为别人打开菜单。</td></tr>
+            <tr><td class="opt">deluxemenus.list</td><td class="type">op</td><td><code>/dm list</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.reload</td><td class="type">op</td><td><code>/dm reload</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.refresh</td><td class="type">op</td><td><code>/dm refresh</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.meta</td><td class="type">op</td><td><code>/dm meta</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.openrequirement.bypass.&lt;菜单名&gt;<br>deluxemenus.openrequirement.bypass.*</td><td class="type">op</td><td>跳过该菜单的 open_requirement，需菜单里把 <code>enable_open_requirements_bypass_permissions</code> 设为 <code>true</code>。</td></tr>
+            <tr><td class="opt">deluxemenus.placeholdersfor</td><td class="type">op</td><td>用 <code>p:&lt;玩家&gt;</code> 解析别人的占位符。</td></tr>
+            <tr><td class="opt">deluxemenus.placeholdersfor.exempt</td><td class="type">op</td><td>持有者不会被别人当作占位符解析目标。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="tag">这几个节点是摆设</span>
+        <p><code>plugin.yml</code> 里声明了但代码里<strong>从来不检查</strong>：<code>deluxemenus.menu.*</code>（含 <code>deluxemenus.menu.&lt;菜单名&gt;</code>）和 <code>deluxemenus.open.bypass</code>。给玩家发这两个权限没有任何效果，菜单的访问控制请用 <code>open_requirement</code>。</p>
+        <p><code>/dmeditor</code> 的实际门槛是 <code>plugin.yml</code> 上挂的 <code>deluxemenus.admin</code>；代码里另外认的 <code>deluxemenus.editor</code> 会先被这一层拦掉，单独发它进不去。</p>
+      </div>
+    </section>
+
+    <!-- ===================== 编辑器 ===================== -->
+    <section id="editor">
+      <p class="eyebrow">/dmeditor</p>
+      <h2>内置编辑器</h2>
+
+      <div class="note new">
+        <span class="tag">本分支新增</span>
+        <p>游戏内直接改菜单 YAML 的图形编辑器，改完能一键保存并 <code>/dm reload</code>。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>命令</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">/dmeditor</td><td>打开菜单列表。</td></tr>
+            <tr><td class="opt">/dmeditor edit &lt;菜单&gt;</td><td>直接编辑指定菜单。</td></tr>
+            <tr><td class="opt">/dmeditor create &lt;菜单&gt;</td><td>新建空菜单并进入编辑。不带名字会弹输入框。<code>new</code> 是别名。</td></tr>
+            <tr><td class="opt">/dmeditor reload</td><td>等同 <code>/dm reload</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h4>菜单编辑页</h4>
+          <p>标题、大小、打开命令、open_requirement，以及分页显示的物品列表。右下角新增物品，绿宝石保存并重载，末影之眼预览。</p>
+        </div>
+        <div class="card">
+          <h4>物品编辑页</h4>
+          <p>材质、显示名、lore、槽位（可开可视化选格界面）、数量、优先级，以及附魔、ItemFlags、requirements、NBT 等子页面。</p>
+        </div>
+        <div class="card">
+          <h4>选格界面</h4>
+          <p>在物品编辑页右键“槽位”，用一个和实际菜单同尺寸的界面点选槽位，不用手算编号。</p>
+        </div>
+      </div>
+
+      <div class="note warn">
+        <span class="tag">已知不一致</span>
+        <p>编辑器的部分子页面写出的 YAML 路径当前<strong>没有对应的读取逻辑</strong>——<code>custom_model_data</code>（配置读的是 <code>model_data</code>）、<code>nbt_doubles</code> / <code>nbt_*_arrays</code>、物品级的 <code>head</code> 与 <code>requirements</code>。这些页面里改的东西不会生效，请用文本编辑器按<a href="#item-options">物品选项</a>表里的 key 来写。</p>
+      </div>
+    </section>
+
+    <!-- ===================== config ===================== -->
+    <section id="config">
+      <p class="eyebrow">plugins/FakeMenu/config.yml</p>
+      <h2>config.yml</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>选项</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">debug</td><td class="type">HIGHEST</td><td>日志级别：<code>LOWEST</code> / <code>LOW</code> / <code>MEDIUM</code> / <code>HIGH</code> / <code>HIGHEST</code>。排错时调低。</td></tr>
+            <tr><td class="opt">check_updates</td><td class="type">false</td><td>保留字段。本分支已移除更新检查，改这个没有效果。</td></tr>
+            <tr><td class="opt">use_admin_commands_in_menus_list</td><td class="type">false</td><td><code>/dm list</code> 里点菜单时是否用管理员命令打开。</td></tr>
+            <tr><td class="opt">menus_list_page_size</td><td class="type">10</td><td><code>/dm list</code> 每页条数。</td></tr>
+            <tr><td class="opt">metas_list_page_size</td><td class="type">15</td><td><code>/dm meta list</code> 每页条数。</td></tr>
+            <tr><td class="opt">max_ephemeral_cooldown_seconds</td><td class="type">-1</td><td><strong>新增。</strong><code>[ephemeralcooldown]</code> 允许的最长时长，单位秒。小于等于 0 表示不限制。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 差异 ===================== -->
+    <section id="upstream">
+      <p class="eyebrow">fork notes</p>
+      <h2>与上游 DeluxeMenus 的差异</h2>
+
+      <h3>新增</h3>
+      <ul>
+        <li><strong>CraftEngine 背景与图片标签</strong> —— <code>gui_background</code>、<code>&lt;image&gt;</code>、<code>&lt;shift&gt;</code>。</li>
+        <li><strong>MiniMessage 混写</strong> —— 旧式颜色码和 MiniMessage 可以同时用，默认取消斜体。</li>
+        <li><strong>临时冷却</strong> —— <code>[ephemeralcooldown]</code> 动作、两个需求类型、四个占位符。</li>
+        <li><strong><code>/dmeditor</code></strong> —— 游戏内菜单编辑器。</li>
+      </ul>
+
+      <h3>已移除</h3>
+      <div class="note gone">
+        <span class="tag">下面这些 material 前缀在本分支不存在</span>
+        <p><code>itemsadder-</code>、<code>oraxen-</code>、<code>nexo-</code>、<code>mmoitems-</code>、<code>executableitems-</code>、<code>executableblocks-</code>、<code>simpleitemgenerator-</code>。自定义物品统一走 CraftEngine。从上游或网上抄配置时注意替换。</p>
+      </div>
+      <ul>
+        <li><strong>更新检查</strong> —— 整个 UpdateChecker 已删除，不再连外网。</li>
+        <li><strong>构建系统</strong> —— 从 Gradle 换成 Maven，产物是 <code>FakeMenu-&lt;版本&gt;.jar</code>。</li>
+      </ul>
+
+      <h3>其它</h3>
+      <ul>
+        <li>数据目录是 <code>plugins/FakeMenu/</code>。</li>
+        <li>Nashorn 已重定位打包进 jar，<code>javascript</code> 需求在 Java 25 上可用。</li>
+      </ul>
+
+      <hr class="soft">
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ---- 槽位网格 ----
+  (function () {
+    var grid = document.getElementById('slot-grid');
+    if (!grid) return;
+    var html = '';
+    for (var i = 0; i < 54; i++) html += '<span>' + i + '</span>';
+    grid.innerHTML = html;
+  })();
+
+  // ---- 表格筛选 ----
+  function wireFilter(inputId, tableId, countId, noun) {
+    var input = document.getElementById(inputId);
+    var table = document.getElementById(tableId);
+    var count = document.getElementById(countId);
+    if (!input || !table || !count) return;
+
+    var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+    var total = rows.length;
+
+    function render() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (row) {
+        var hit = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+        row.hidden = !hit;
+        if (hit) shown++;
+      });
+      count.textContent = q ? shown + ' / ' + total + ' ' + noun : total + ' ' + noun;
+    }
+
+    input.addEventListener('input', render);
+    render();
+  }
+
+  wireFilter('item-filter', 'item-table', 'item-count', '项');
+  wireFilter('req-filter', 'req-table', 'req-count', '种');
+  wireFilter('act-filter', 'act-table', 'act-count', '个');
+
+  // ---- 侧栏高亮 ----
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+    var sections = links
+      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      .filter(Boolean);
+    if (!sections.length) return;
+
+    function sync() {
+      var best = 0;
+      var line = window.scrollY + 120;
+      sections.forEach(function (section, i) {
+        if (section.offsetTop <= line) best = i;
+      });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === best); });
+    }
+
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { sync(); ticking = false; });
+    }, { passive: true });
+
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+
+  // ---- 主题切换 ----
+  (function () {
+    var button = document.getElementById('theme-toggle');
+    if (!button) return;
+    var root = document.documentElement;
+
+    function isDark() {
+      var set = root.getAttribute('data-theme');
+      if (set) return set === 'dark';
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    button.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('fakemenu-docs-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>
