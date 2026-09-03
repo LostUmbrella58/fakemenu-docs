@@ -428,6 +428,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .slots.ext { border-style: dashed; }
+  .slots.ext span.hotbar {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
   .slots-scroll { overflow-x: auto; }
 
   .row-key {
@@ -508,6 +514,7 @@
       <a href="#item-options">物品选项</a>
       <a href="#text">文本与颜色</a>
       <a href="#craftengine">CraftEngine 集成</a>
+      <a href="#independent-inventory">独立背包 UI</a>
       <a href="#requirements">Requirements</a>
       <a href="#actions">Actions</a>
       <a href="#cooldown">临时冷却</a>
@@ -663,6 +670,7 @@
             <tr><td class="opt">gui_background</td><td class="type">字符串 / 段 / 列表</td><td>用 CraftEngine 的图片直接画箱子 UI 背景，见 <a href="#craftengine">CraftEngine 集成</a>。</td></tr>
             <tr><td class="opt">size</td><td class="type">整数</td><td>9 的倍数，9–54。缺失默认 54。仅在 <code>inventory_type</code> 为 CHEST 时生效。</td></tr>
             <tr><td class="opt">inventory_type</td><td class="type">字符串</td><td>非箱子界面，如 <code>HOPPER</code>、<code>DISPENSER</code>。填了之后 <code>size</code> 由类型本身决定。</td></tr>
+            <tr><td class="opt">hide_player_inventory</td><td class="type">布尔</td><td>默认 <code>false</code>。为 <code>true</code> 时窗口底部的玩家背包不再显示玩家自己的物品，那 36 格变成菜单的一部分，见 <a href="#independent-inventory">独立背包 UI</a>。</td></tr>
             <tr><td class="opt">open_command</td><td class="type">字符串 / 列表</td><td>打开菜单的命令。写 <code>[]</code> 表示不注册任何命令。与其它菜单冲突的命令会被跳过。</td></tr>
             <tr><td class="opt">register_command</td><td class="type">布尔</td><td>默认 <code>false</code>。为 <code>true</code> 时把 <code>open_command</code> 注册成真命令。</td></tr>
             <tr><td class="opt">update_interval</td><td class="type">整数（秒）</td><td>默认 10。<code>update: true</code> 的物品按此间隔刷新占位符。</td></tr>
@@ -700,12 +708,24 @@
     <section id="slots">
       <p class="eyebrow">items.&lt;物品&gt;.slot</p>
       <h2>槽位与尺寸</h2>
-      <p>槽位从 <code>0</code> 开始，从左上角往右数。<code>size: 54</code> 时最大槽位是 <code>53</code>。超出 <code>size</code> 的物品会被跳过并在控制台警告。</p>
+      <p>槽位从 <code>0</code> 开始，从左上角往右数。<code>size: 54</code> 时箱子本体最大槽位是 <code>53</code>。</p>
 
       <div class="slots-scroll">
         <div class="slots" id="slot-grid" aria-hidden="true"></div>
       </div>
       <p class="row-key">size: 9 只有第 1 行 · 18 前两行 · 27 前三行 · 36 / 45 / 54 依此类推</p>
+
+      <h3>底部 36 格</h3>
+      <p>箱子界面下半部分那 36 格玩家背包<strong>也在同一个窗口里</strong>，编号紧接着箱子本体往下排：从 <code>size</code> 开始，一共 36 格。<code>size: 54</code> 时就是 <code>54</code>–<code>89</code>，最后 9 格是快捷栏那一行。</p>
+
+      <div class="slots-scroll">
+        <div class="slots ext" id="slot-grid-ext" aria-hidden="true"></div>
+      </div>
+      <p class="row-key">size: 54 时的底部编号 · 前 27 格是背包 · 最后一行 81–89 是快捷栏</p>
+
+      <p>往这些槽位放物品需要开 <a href="#independent-inventory"><code>hide_player_inventory</code></a>，否则玩家自己的物品会盖在上面。起始编号跟着 <code>size</code> 走：<code>size: 27</code> 时底部是 <code>27</code>–<code>62</code>，<code>inventory_type: HOPPER</code> 时是 <code>5</code>–<code>40</code>。</p>
+
+      <p>超出「箱子本体 + 底部 36 格」这个范围的物品会被跳过，并在控制台留一条警告。</p>
 
       <h3>一个物品占多个槽位</h3>
       <p>用 <code>slots</code>（列表）代替 <code>slot</code>。支持单个数字和 <code>起-止</code> 区间：</p>
@@ -932,6 +952,73 @@
         <span class="tag">时机与降级</span>
         <p>标签是<strong>开菜单时</strong>才解析的，不是加载配置时。所以 CraftEngine 比 FakeMenu 后启动、或者跑了 <code>/ce reload</code>，都不需要重载菜单。</p>
         <p>没装 CraftEngine（或图片 id 写错）时，两个标签解析为空字符串，菜单照常打开，不会把 <code>&lt;image:…&gt;</code> 原样显示给玩家。</p>
+      </div>
+    </section>
+
+    <!-- ===================== 独立背包 UI ===================== -->
+    <section id="independent-inventory">
+      <p class="eyebrow">hide_player_inventory</p>
+      <h2>独立背包 UI</h2>
+
+      <p>原版箱子界面永远会在下半部分画出玩家自己的背包。开了这个选项之后，那 36 格不再显示玩家的物品，整个窗口就成了一块干净的画布——配合 <a href="#craftengine">CraftEngine</a> 的整窗背景图，就是 MCCI 那种「开箱子却完全看不出是箱子」的界面。</p>
+
+      <div class="code">
+        <div class="code-label">gui_menus/hub.yml</div>
+        <pre><span class="k">menu_title</span>: <span class="s">'&amp;f大厅'</span>
+<span class="k">size</span>: <span class="s">54</span>
+<span class="k">hide_player_inventory</span>: <span class="s">true</span>
+<span class="k">gui_background</span>:
+  <span class="k">image</span>: <span class="s">mypack:hub_bg</span>
+  <span class="k">width</span>: <span class="s">176</span>
+<span class="k">items</span>:
+  <span class="k">close</span>:
+    <span class="k">material</span>: <span class="s">craftengine-mypack:close_button</span>
+    <span class="k">slot</span>: <span class="s">85</span>          <span class="c"># 快捷栏正中间</span>
+    <span class="k">display_name</span>: <span class="s">'&amp;c关闭'</span>
+    <span class="k">left_click_commands</span>:
+      - <span class="s">'[close]'</span></pre>
+      </div>
+
+      <h3>它做了什么、没做什么</h3>
+      <p>插件<strong>不会动玩家的真实背包</strong>。它只是就当前这个窗口的第 <code>size</code> 到 <code>size+35</code> 号槽位，单独给客户端发一份「这里是空气」或者「这里是菜单物品」。服务端那份背包一格没变，关掉菜单就恢复原样，掉线、重启、被其它插件读取都不受影响。</p>
+
+      <div class="cols">
+        <div class="card">
+          <h4>会</h4>
+          <p>底部 36 格显示为空气，或显示你放在 <code>size</code>–<code>size+35</code> 槽位上的菜单物品；这些格子照常响应点击、<code>view_requirement</code> 和占位符刷新。</p>
+        </div>
+        <div class="card">
+          <h4>不会</h4>
+          <p>不清空、不备份、不移动玩家的物品；不影响盔甲栏和副手；不需要玩家装任何模组。</p>
+        </div>
+      </div>
+
+      <h3>槽位怎么写</h3>
+      <p>底部编号从 <code>size</code> 开始连续排 36 格，详见 <a href="#slots">槽位与尺寸</a>。<code>size: 54</code> 的对照：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>槽位</th><th>位置</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">0 – 53</td><td>箱子本体</td></tr>
+            <tr><td class="opt">54 – 80</td><td>底部背包三行</td></tr>
+            <tr><td class="opt">81 – 89</td><td>快捷栏那一行</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>不开 <code>hide_player_inventory</code> 也可以往底部槽位放物品，但只有那几格会被盖住，其余仍然是玩家自己的东西——除非你就是想做「在背包上方叠一个按钮」，否则一般应该一起开。</p>
+
+      <div class="note new">
+        <span class="tag">配合背景图</span>
+        <p>要盖满整个窗口，CraftEngine 那张图的 <code>height</code> 和 <code>ascent</code> 得按「箱子本体 + 底部背包」的总高度来调，而不是只盖箱子部分。<code>ascent</code> 在 CraftEngine 里调，FakeMenu 这边只管水平方向的 <code>offset</code> / <code>width</code>。</p>
+      </div>
+
+      <div class="note warn">
+        <span class="tag">注意</span>
+        <p>只对有底部背包的窗口有效。<code>inventory_type</code> 写成 <code>CRAFTING</code>、<code>CREATIVE</code>、<code>PLAYER</code> 时这个选项会被忽略。</p>
+        <p>依赖服务端内部的封包类。启动时会在控制台打印一行 <code>Player inventory overlay is available.</code>——没有这行说明当前服务端版本没挂上，菜单还是能开，但底部会照常显示玩家物品，日志里有具体原因。</p>
+        <p>旧写法 <code>independent_player_inventory</code> 仍然能读，等价于本选项。新配置统一写 <code>hide_player_inventory</code>。</p>
       </div>
     </section>
 
@@ -1181,7 +1268,7 @@
       <div class="cols">
         <div class="card">
           <h4>菜单编辑页</h4>
-          <p>标题、大小、打开命令、open_requirement，以及分页显示的物品列表。右下角新增物品，绿宝石保存并重载，末影之眼预览。</p>
+          <p>标题、大小、打开命令、open_requirement、<a href="#independent-inventory">独立背包 UI</a> 开关，以及分页显示的物品列表。右下角新增物品，绿宝石保存并重载，末影之眼预览。</p>
         </div>
         <div class="card">
           <h4>物品编辑页</h4>
@@ -1189,7 +1276,7 @@
         </div>
         <div class="card">
           <h4>选格界面</h4>
-          <p>在物品编辑页右键“槽位”，用一个和实际菜单同尺寸的界面点选槽位，不用手算编号。</p>
+          <p>在物品编辑页右键“槽位”，用一个和实际菜单同尺寸的界面点选槽位，不用手算编号。底部那 36 格也能直接点，选中的就是 <code>size</code> 起算的扩展槽位。</p>
         </div>
       </div>
 
@@ -1235,6 +1322,7 @@
         <li>CustomModelData 的 key 是 <code>model_data</code>，不是 <code>custom_model_data</code>。</li>
         <li><a href="#commands"><code>deluxemenus.menu.&lt;菜单名&gt;</code> 这类权限不存在</a>，菜单访问控制用 <code>open_requirement</code>。</li>
         <li><code>open_command</code> 想变成真命令要额外加 <a href="#menu-options"><code>register_command: true</code></a>。</li>
+        <li><a href="#independent-inventory"><code>hide_player_inventory</code></a> 和大于 <code>size</code> 的槽位是本插件独有的，原版 DeluxeMenus 没有——反过来，这两样写进原版配置里不会生效。</li>
         <li>没装 CraftEngine 时 <a href="#craftengine"><code>gui_background</code> 和图片标签静默失效</a>，菜单照常开，不会报错——所以背景不显示先确认 CraftEngine 在跑。</li>
       </ul>
 
@@ -1253,6 +1341,17 @@
     if (!grid) return;
     var html = '';
     for (var i = 0; i < 54; i++) html += '<span>' + i + '</span>';
+    grid.innerHTML = html;
+  })();
+
+  // ---- 底部 36 格网格（size: 54 时的编号）----
+  (function () {
+    var grid = document.getElementById('slot-grid-ext');
+    if (!grid) return;
+    var html = '';
+    for (var i = 54; i < 90; i++) {
+      html += '<span' + (i >= 81 ? ' class="hotbar"' : '') + '>' + i + '</span>';
+    }
     grid.innerHTML = html;
   })();
 
