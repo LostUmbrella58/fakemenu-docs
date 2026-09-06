@@ -781,6 +781,8 @@
             <tr><td class="opt">material</td><td class="type">字符串</td><td>必填，见上表。</td></tr>
             <tr><td class="opt">slot</td><td class="type">整数</td><td>槽位，从 0 开始。</td></tr>
             <tr><td class="opt">slots</td><td class="type">列表</td><td>多槽位，支持 <code>0-8</code> 区间写法。与 <code>slot</code> 二选一。</td></tr>
+            <tr><td class="opt">hitbox</td><td class="type">列表</td><td>额外占住的槽位，写法同 <code>slots</code>。这些格子不画任何东西，但会挡住 filler 并把点击算到本物品头上，见 <a href="#oversized-item">跨格图片</a>。</td></tr>
+            <tr><td class="opt">expand</td><td class="type">字符串</td><td><code>3x2</code> 这种「宽 x 高」，从本物品的槽位往右下展开成一块矩形 <code>hitbox</code>。</td></tr>
             <tr><td class="opt">priority</td><td class="type">整数</td><td>同槽位竞争时越小越优先。</td></tr>
             <tr><td class="opt">amount</td><td class="type">整数</td><td>堆叠数量。</td></tr>
             <tr><td class="opt">dynamic_amount</td><td class="type">字符串</td><td>用占位符决定数量。</td></tr>
@@ -926,6 +928,56 @@
   - <span class="k">image</span>: <span class="s">mypack:menu_header</span>
     <span class="k">offset</span>: <span class="s">30</span>
     <span class="k">width</span>: <span class="s">60</span></pre>
+      </div>
+
+      <h3 id="oversized-item">跨格图片：一个物品占好几格</h3>
+
+      <p>CraftEngine 的模型可以画得比一个格子大，一个物品就铺满 3×2 的区域。这种图<strong>只有左上角那一格是真实存在的物品</strong>，其余格子必须留空，不然会把图盖掉。</p>
+
+      <p>用 <code>expand</code> 一个条目搞定，从物品自己的槽位往右下展开：</p>
+
+      <div class="code">
+        <div class="code-label">gui_menus/hub.yml</div>
+        <pre><span class="k">items</span>:
+  <span class="k">banner</span>:
+    <span class="k">material</span>: <span class="s">craftengine-mypack:shop_banner</span>
+    <span class="k">slot</span>: <span class="s">0</span>
+    <span class="k">expand</span>: <span class="s">3x2</span>          <span class="c"># 占住 0,1,2,9,10,11</span>
+    <span class="k">left_click_commands</span>:
+      - <span class="s">'[openguimenu] event_shop'</span></pre>
+      </div>
+
+      <p>被占住的那 5 格<strong>不画任何东西</strong>（图能完整透出来），但它们确实占着槽位，所以有两个好处：filler 抢不走这几格，<strong>不用再去抠 filler 的范围</strong>；点击整张图的任何位置都会触发同一套动作。<code>view_requirement</code>、<code>priority</code> 也一起继承——主物品不显示时，整块区域一起消失。</p>
+
+      <p>形状不规则、或者想手动指定时用 <code>hitbox</code>，写法和 <code>slots</code> 一样，支持区间：</p>
+
+      <div class="code">
+        <pre><span class="k">banner</span>:
+  <span class="k">material</span>: <span class="s">craftengine-mypack:shop_banner</span>
+  <span class="k">slot</span>: <span class="s">0</span>
+  <span class="k">hitbox</span>: [ <span class="s">1</span>, <span class="s">2</span>, <span class="s">9-11</span> ]</pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>选项</th><th>坐标</th><th>适用</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">expand</td><td>相对，从自己的槽位往右下</td><td>矩形图片。用了 <code>slots</code> 时每一份都各自展开。</td></tr>
+            <tr><td class="opt">hitbox</td><td>绝对槽位号</td><td>任意形状，任意 <code>inventory_type</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="tag">expand 的边界</span>
+        <p><strong>不会换行。</strong><code>slot: 7</code> 配 <code>3x2</code> 会横跨到下一行去，插件直接拒绝并在控制台警告，不会给你悄悄画歪。</p>
+        <p>箱子菜单里编号是连续的，所以 <code>expand</code> 可以从箱子本体一路展开到<a href="#independent-inventory">底部 36 格</a>。漏斗（5 宽）、发射器（3 宽）只能在容器自己那块里展开；其它不规则的 <code>inventory_type</code> 不支持 <code>expand</code>，改用 <code>hitbox</code>。</p>
+      </div>
+
+      <div class="note">
+        <span class="tag">纯装饰的话</span>
+        <p>如果这张图不需要点击，用 <code>gui_background</code> 画在标题里更稳：不受物品渲染顺序影响，也不会被 filler 盖。需要点击才用物品加 <code>expand</code>。</p>
+        <p>另外提一句，原版对空格子也画鼠标悬停高亮，所以鼠标划过图片时会看到一个格子大小的白框跟着走。这是客户端行为，服务端改不掉。</p>
       </div>
 
       <h3>两个文本标签</h3>
